@@ -9,3 +9,6 @@
 
 # Quarto output
 /_site/
+
+# Quarto library assets (regenerated at render time; CI rebuilds them)
+/site_libs/
