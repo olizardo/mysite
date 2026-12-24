@@ -69,3 +69,33 @@ When interacting with this codebase, please adhere to the following rules:
 - **Replication repo READMEs should carry the citable form.** Both repos were updated: `olizardo/combining-similarity-eigenvector` (opening line now gives volume:pages:year + DOI; BibTeX gained `volume`, `number`, `pages`, `doi`) and `olizardo/childress-lizardo-aesthetic-politics` (citation blockquote gained the forthcoming DOI).
 - **CRLF trap in repo READMEs (do not repeat):** the aesthetic-politics README is CRLF throughout. A `pathlib.read_text()/write_text()` round-trip silently converted it to LF and rewrote all 228 lines. Python does universal-newline translation on read and `\n` on write; use `read_bytes()`/`write_bytes()` with explicit `\r\n` on both sides. If it happens, `git reset --hard <pre-edit>` and re-apply the edit as bytes; `core.autocrlf` handling does not rescue it. Check `git diff --stat` after every README edit — a small doc change should touch a handful of lines.
 - **Check for stale commits before committing content edits.** `cv.qmd` and `pubs.qmd` changes made earlier in a session can already sit inside an unrelated pre-existing commit (`b5884b6 "do it"`), leaving a clean tree and a committer with nothing to add. Run `git show origin/main:<file> | grep <needle>` to confirm the remote actually has an edit before writing a commit message about it.
+
+## Backup infrastructure (2026-12-24)
+
+Not site content, but this is where the machine facts live for this project. The nightly
+`~/projects` backup is real and verified; do not rebuild it from scratch.
+
+- **`projects-backup.timer` runs twice daily, 02:30 and 14:30** (second slot added
+  2026-12-24). Both `OnCalendar=` lines live in one timer unit; no duplicate service exists.
+  `RandomizedDelaySec=20m` and `Persistent=true`, so a run missed while the machine is off
+  fires after boot — **do not read a 07:20 run as a broken timer**, that is the catch-up.
+- **Retention is `--keep-daily 14 --keep-weekly 4 --keep-monthly 6`** in
+  `~/.local/bin/backup-projects.sh`. Restic keeps only the newest snapshot per calendar day,
+  verified empirically by `restic forget`'s printed keep-table: two runs a day yield 14 *days*
+  of history, not 28 snapshots. Raising the run frequency does not deepen history by itself.
+- **The job backs up two paths in one run** (`~/projects` and `~/.backups`), so `restic forget`
+  prints **one keep-table per path**. Two tables is correct output, not duplication or a bug —
+  an earlier session misread this as a retention problem.
+- **`backup-verify.timer` is weekly, Mondays 04:00** (changed from monthly 2026-12-24). It runs
+  `verify-backup.sh`: staleness, `restic check --read-data-subset=2%`, then a sample restore
+  diffed byte-for-byte against live files. Log `~/.local/state/backup-verify.log`, backup log
+  `~/.local/state/projects-backup.log`. A restore test only counts from this script — there is
+  still no independent restore rehearsal.
+- **No file watcher, deliberately.** An inotify/path unit over `~/projects` was considered and
+  rejected: ~39,500 files, 28 GiB, dominated by `_site/`, `_sites/`, `.quarto/`, `site_libs/`,
+  `_freeze/` and `renv/` churn (all already excluded from restic). A watcher would either fire
+  on build output constantly or need a permanently maintained filter. Two calendar slots give
+  the same intra-day granularity with no moving part. Do not add one without a reason that
+  survives that argument.
+- Restore command: `restic -r rclone:gdrive:BACKUPS/restic-projects restore latest --target /tmp/restore`.
+  Password in `~/.config/restic/password` (mode 600); losing it loses the backup.
