@@ -138,7 +138,7 @@
 
 ### Social Network Analysis
 
-- "A generalized approach to combining similarity and eigenvector analysis of networks." *Connections* 47: 78-85. [doi:10.21307/connections-2026-0017](https://doi.org/10.21307/connections-2026-0017)
+- "A generalized approach to combining similarity and eigenvector analysis of networks." *Connections* 47: 78-85. [doi:10.21307/connections-2026-0017](https://reference-global.com/article/10.21307/connections-2026-0017)
 
 - "Dynamics of local clustering in temporal social networks." *Sociological Methods & Research*. [doi:10.1177/00491241261492189](https://doi.org/10.1177/00491241261492189)
 
