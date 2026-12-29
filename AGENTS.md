@@ -99,3 +99,21 @@ Not site content, but this is where the machine facts live for this project. The
   survives that argument.
 - Restore command: `restic -r rclone:gdrive:BACKUPS/restic-projects restore latest --target /tmp/restore`.
   Password in `~/.config/restic/password` (mode 600); losing it loses the backup.
+
+## Session updates (2026-12-28/29): Connections DOI relinked
+
+- **DOI recheck of "In Press / Recent" (2026-12-28): 6 of 9 resolve; 3 dead.** Resolving:
+  CoDiNG (IEEE TCSS), local clustering (SMR), Diversity as dominant value (ARS 52), Kinding
+  culture + Functionaries (both JTSB 56), categorical tolerance (Sociological Science 13).
+  Still dead at doi.org AND absent from Crossref (verified by title search — not
+  misregistered, just not deposited): "An impure gaze" (Socius, forthcoming DOI), "Patriotism
+  as a choice process" (SPQ), and the Connections article.
+- **Connections publisher still not depositing, one month on.** The 2026-12-24 note called it
+  propagation lag; after a month the `10.21307` handles remain unregistered with Crossref and
+  DataCite. Treat this as Paradigm Publishing Services' standing behavior, not a delay.
+  Recheck all three before the next re-render, but do not wait on it.
+- **Connections link fixed (commit 496bab4, deployed and verified live).** cv.qmd and pubs.qmd
+  now point at `https://reference-global.com/article/10.21307/connections-2026-0017` with the
+  DOI as display text. Convert back to a doi.org link if the handle ever activates.
+- **Verify-after-deploy pattern that worked:** `gh run list` for both runs settling, then
+  `curl -s https://olizardo.github.io/mysite/cv.html | grep -o -E 'href="[^"]*<needle>[^"]*"'`.
